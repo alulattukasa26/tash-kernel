@@ -1,3 +1,0 @@
--m32
--ffreestanding
--Iinclude
