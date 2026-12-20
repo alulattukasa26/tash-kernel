@@ -32,6 +32,12 @@ include/snake_app.h: apps/snake.c apps/tash_sdk.h
 	$(LD) -m elf_i386 -Ttext=0x00130000 --section-start=.rodata=0x00130C00 -e _start --oformat binary build/snake.o -o build/snake.bin
 	xxd -i build/snake.bin > include/snake_app.h
 
+include/doom_app.h: apps/doom.c apps/tash_sdk.h
+	@mkdir -p build
+	$(CC) -m32 -ffreestanding -fno-pie -fno-stack-protector -nostdlib -O1 -c apps/doom.c -o build/doom.o
+	$(LD) -m elf_i386 -Ttext=0x00130000 --section-start=.rodata=0x00131000 -e _start --oformat binary build/doom.o -o build/doom.bin
+	xxd -i build/doom.bin > include/doom_app.h
+
 tash.bin: $(OBJS) linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
