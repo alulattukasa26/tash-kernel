@@ -5,3 +5,4 @@ include/hello_app.h
 include/cube_app.h
 include/snake_app.h
 include/doom_app.h
+include/blackhole_app.h
