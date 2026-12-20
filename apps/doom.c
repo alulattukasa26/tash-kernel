@@ -52,10 +52,9 @@ __attribute__((section(".text.startup")))
 void _start(void) {
     char* screen = (char*)0x00140000;
 
-    // Позиция игрока в фиксированной точке (1 клетка = 256 единиц)
-    int px = 3 * 256 + 128;
-    int py = 3 * 256 + 128;
-    int angle = 8; // Угол взгляда (0..63)
+    int px = 1 * 256 + 128;
+    int py = 1 * 256 + 128;
+    int angle = 4;  // Угол взгляда (0..63)
     int shoot_timer = 0;
 
     while (1) {
