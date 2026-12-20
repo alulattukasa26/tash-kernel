@@ -1,0 +1,13 @@
+#ifndef ATA_H
+#define ATA_H
+
+#include <stdint.h>
+
+#define SECTOR_SIZE 512
+
+int ata_init(void);
+int ata_read_sector(uint32_t lba, uint8_t* buffer);
+int ata_write_sector(uint32_t lba, const uint8_t* buffer);
+void ata_print_info(void);
+
+#endif
