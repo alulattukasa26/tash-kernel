@@ -8,7 +8,7 @@ CFLAGS = -m32 -ffreestanding -fno-pie -fno-stack-protector -nostdlib -Iinclude -
 LDFLAGS = -m elf_i386 -T linker.ld
 QEMUFLAGS = -kernel tash.bin -hda disk.img -usb -device usb-tablet
 
-OBJS = build/boot.asm.o build/interrupts.asm.o build/isr.asm.o build/kernel.c.o build/idt.c.o build/keyboard.c.o build/kcommands.c.o build/isr.c.o build/cmos.c.o build/power.c.o build/cpuid.c.o build/timer.c.o build/mem.c.o build/speaker.c.o build/pmm.c.o build/heap.c.o build/tashfs.c.o build/editor.c.o build/script.c.o build/syscall.c.o build/ata.c.o build/task.c.o build/gfx.c.o
+OBJS = build/boot.asm.o build/interrupts.asm.o build/isr.asm.o build/kernel.c.o build/idt.c.o build/keyboard.c.o build/kcommands.c.o build/isr.c.o build/cmos.c.o build/power.c.o build/cpuid.c.o build/timer.c.o build/mem.c.o build/speaker.c.o build/pmm.c.o build/heap.c.o build/tashfs.c.o build/editor.c.o build/script.c.o build/syscall.c.o build/ata.c.o build/task.c.o build/gfx.c.o build/paging.c.o
 
 all: include/cube_app.h include/snake_app.h include/doom_app.h include/blackhole_app.h disk.img tash.bin
 

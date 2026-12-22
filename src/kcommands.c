@@ -14,6 +14,7 @@
 #include "../include/ata.h"
 #include "../include/task.h"
 #include "../include/gfx.h"
+#include "../include/paging.h"
 #include <stdint.h>
 
 extern int cursor_x;
@@ -251,7 +252,9 @@ void execute_command(const char* cmd) {
         kprint("  !set / !vars       - set or list script variables\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !calc / !wait      - math expression or sleep (ms)\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !ps / !bgdemo / !kill - working with multitasking\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
-        kprint("  !gfx               - enter to gfx mode\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("  !gfx               - run VGA mode 13h (320x200) test demo\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("  !vmem <addr>       - translate virtual addr to phys\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("  !map <virt> <phys> - map 4KB virtual page to physical\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !reboot / !shutdown / !panic - hardware & power\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     }
 
@@ -663,6 +666,45 @@ void execute_command(const char* cmd) {
 
         gfx_exit_to_text();
         kprint("Returned from VGA mode 13h (320x200).\n", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
+    }
+
+
+    else if (kstrncmp(cmd, "!vmem ", 6) == 0) {
+        int ok = 1;
+        uint32_t virt = (uint32_t)script_eval_expr(cmd + 6, &ok);
+        if (!ok) {
+            kprint("Usage: !vmem <virt_addr>\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
+        }
+        else {
+            paging_print_info(virt);
+        }
+    }
+
+    else if (kstrncmp(cmd, "!map ", 5) == 0) {
+        const char* p = cmd + 5;
+        char tok1[32], tok2[32];
+
+        int i = 0;
+        while (*p == ' ') p++;
+        i = 0; while (*p && *p != ' ' && i < 31) tok1[i++] = *p++;
+        tok1[i] = '\0';
+
+        while (*p == ' ') p++;
+        i = 0; while (*p && *p != ' ' && i < 31) tok2[i++] = *p++;
+        tok2[i] = '\0';
+
+
+        int ok1 = 1, ok2 = 1;
+        uint32_t virt = (uint32_t)script_eval_expr(tok1, &ok1);
+        uint32_t phys = (uint32_t)script_eval_expr(tok2, &ok2);
+
+        if (tok1[0] == '\0' || tok2[0] == '\0' || !ok1 || !ok2) {
+            kprint("Usage: !map <virt_addr> <phys_addr>\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
+        } else {
+            paging_map_page(virt, phys, PAGE_PRESENT | PAGE_WRITE | PAGE_USER);
+            kprint("Mapped virtual page -> physical page.\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+            paging_print_info(virt);
+        }
     }
 
     // === SYSTEM COMMANDS ===

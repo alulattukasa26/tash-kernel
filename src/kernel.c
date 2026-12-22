@@ -13,6 +13,7 @@
 #include "../include/syscall.h"
 #include "../include/ata.h"
 #include "../include/task.h"
+#include "../include/paging.h"
 
 volatile uint16_t* const VGA_BUFFER = (uint16_t*)0xB8000;
 const int VGA_WIDTH = 80;
@@ -261,6 +262,7 @@ void kmain(uint32_t magic, multiboot_info_t* mbi) {
     mem_init(magic, mbi); // memory initialization
     pmm_init(magic, mbi); // pmm init
     heap_init(); // heap init
+    paging_init();
     ata_init(); //ata disk init
     tashfs_init(); //virtual memory init
     enable_cursor(14, 15);
