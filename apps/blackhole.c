@@ -115,4 +115,5 @@ void _start(void) {
 
     sys_clear();
     sys_set_cursor(0, 0);
+    sys_exit();
 }

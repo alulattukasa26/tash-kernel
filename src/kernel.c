@@ -14,6 +14,7 @@
 #include "../include/ata.h"
 #include "../include/task.h"
 #include "../include/paging.h"
+#include "../include/gdt.h"
 
 volatile uint16_t* const VGA_BUFFER = (uint16_t*)0xB8000;
 const int VGA_WIDTH = 80;
@@ -270,6 +271,7 @@ void kmain(uint32_t magic, multiboot_info_t* mbi) {
 
     print_acsii_banner(); // show acsii logo
     timer_init(100);
+    gdt_init();
     idt_init();
     syscall_init();
 

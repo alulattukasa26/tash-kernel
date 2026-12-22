@@ -21,6 +21,7 @@ extern int cursor_x;
 extern int cursor_y;
 extern volatile int app_running;
 extern volatile char last_app_key;
+extern void enter_user_mode(uint32_t entry_point, uint32_t user_stack);
 
 static int kstrcmp(const char* s1, const char* s2) {
     while (*s1 && (*s1 == *s2)) {
@@ -534,11 +535,9 @@ void execute_command(const char* cmd) {
                 dst[i] = (uint8_t)bin_data[i];
             }
 
-            void (*entry)(void) = (void (*)(void))0x00130000;
-
             last_app_key = 0;
             app_running = 1;
-            entry();
+            enter_user_mode(0x00130000, 0x0015F000);
             app_running = 0;
             last_app_key = 0;
         }

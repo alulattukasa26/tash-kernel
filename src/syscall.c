@@ -11,13 +11,17 @@ extern int cursor_x;
 extern int cursor_y;
 extern void update_cursor(int x, int y);
 extern volatile char last_app_key;
+extern void exit_user_mode(void);
 
 void syscall_init(void) {
-    idt_set_gate(0x80, (uint32_t)(uintptr_t)syscall_stub, 0x08, 0x8E);
+    idt_set_gate(0x80, (uint32_t)(uintptr_t)syscall_stub, 0x08, 0xEE);
 }
 
 void syscall_handler_main(syscall_regs_t *regs) {
     switch (regs->eax) {
+        case 0:
+            exit_user_mode();
+            break;
         case 1:
             if (regs->ebx) {
                 kprint((const char*)(uintptr_t)regs->ebx, VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);

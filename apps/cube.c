@@ -1,3 +1,4 @@
+#include "tash_sdk.h"
 #include <stdint.h>
 
 static const int16_t sin_table[64] = {
@@ -21,18 +22,6 @@ static const uint8_t colors[4] = {11, 10, 12, 15};
 
 static inline int16_t ksin(int a) { return sin_table[a & 63]; }
 static inline int16_t kcos(int a) { return sin_table[(a + 16) & 63]; }
-
-static void sys_sleep(uint32_t ms) {
-    __asm__ volatile ("int $0x80" : : "a"(3), "b"(ms));
-}
-
-static void sys_draw_screen(const char* buf, uint8_t color) {
-    __asm__ volatile ("int $0x80" : : "a"(6), "b"(buf), "c"((uint32_t)color));
-}
-
-static void sys_clear(void) {
-    __asm__ volatile ("int $0x80" : : "a"(4));
-}
 
 static void draw_line(char* buf, int x0, int y0, int x1, int y1, char ch) {
     int dx = (x1 > x0) ? (x1 - x0) : (x0 - x1);
@@ -102,4 +91,6 @@ void _start(void) {
     }
 
     sys_clear();
+    sys_set_cursor(0, 0);
+    sys_exit();
 }

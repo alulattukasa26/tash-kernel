@@ -60,7 +60,11 @@ void paging_init(void) {
     pg_memset(page_directory, 0, 4096);
 
     for (uint32_t addr = 0; addr < 0x01000000; addr += 4096) {
-        paging_map_page(addr, addr, PAGE_PRESENT | PAGE_WRITE);
+        uint32_t flags = PAGE_PRESENT | PAGE_WRITE;
+        if (addr >= 0x00130000 && addr < 0x00160000) {
+            flags |= PAGE_USER;
+        }
+        paging_map_page(addr, addr, flags);
     }
 
     void* demo_phys = pmm_alloc_page();

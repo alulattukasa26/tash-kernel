@@ -7,6 +7,10 @@
 #define KEY_DOWN    0x12
 #define KEY_ESC     27
 
+static inline void sys_exit(void) {
+    __asm__ volatile ("int $0x80" : : "a"(0));
+}
+
 static inline void sys_print(const char* str) {
     __asm__ volatile ("int $0x80" : : "a"(1), "b"(str));
 }
