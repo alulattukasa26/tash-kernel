@@ -15,6 +15,7 @@
 #include "../include/task.h"
 #include "../include/gfx.h"
 #include "../include/paging.h"
+#include "../include/elf.h"
 #include <stdint.h>
 
 extern int cursor_x;
@@ -183,6 +184,11 @@ static void bg_demo_worker(void) {
         counter++;
         sleep_ms(200);
     }
+}
+static int kstrlen(const char* s) {
+    int len = 0;
+    while (s[len] != '\0') len++;
+    return len;
 }
 
 void execute_command(const char* cmd) {
@@ -528,18 +534,37 @@ void execute_command(const char* cmd) {
         uint32_t bin_size = tashfs_get_size(name);
 
         if (!bin_data || bin_size == 0) {
-            kprint("Binary file not found or empty.\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
+            kprint("Executable file not found or empty.\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
         } else {
-            uint8_t* dst = (uint8_t*)0x00130000;
-            for (uint32_t i = 0; i < bin_size; i++) {
-                dst[i] = (uint8_t)bin_data[i];
-            }
+            uint32_t entry_point = 0;
 
-            last_app_key = 0;
-            app_running = 1;
-            enter_user_mode(0x00130000, 0x0015F000);
-            app_running = 0;
-            last_app_key = 0;
+            if (bin_size >= 4 && *(const uint32_t*)bin_data == ELF_MAGIC) {
+                int err = elf_load((const uint8_t*)bin_data, bin_size, &entry_point);
+                if (err != 0) {
+                    kprint("Invalid or corrupted ELF32 binary!\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
+                } else {
+                    last_app_key = 0;
+                    app_running = 1;
+                    enter_user_mode(entry_point, 0x0015F000);
+                    app_running = 0;
+                    last_app_key = 0;
+                }
+            } else {
+                int len = kstrlen(name);
+                if (len < 4 || name[len - 4] != '.' || name[len - 3] != 'b' || name[len - 2] != 'i' || name[len - 1] != 'n') {
+                    kprint("Error: Not an ELF32 or .bin executable!\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
+                } else {
+                    uint8_t* dst = (uint8_t*)0x00130000;
+                    for (uint32_t i = 0; i < bin_size; i++) {
+                        dst[i] = (uint8_t)bin_data[i];
+                    }
+                    last_app_key = 0;
+                    app_running = 1;
+                    enter_user_mode(0x00130000, 0x0015F000);
+                    app_running = 0;
+                    last_app_key = 0;
+                }
+            }
         }
     }
     // ===COMMANDS FOR WORK WITH ATA-DISK===

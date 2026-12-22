@@ -16,6 +16,9 @@ I'm building this project to get hands-on experience with how bare-metal hardwar
 * **Terminal, Editor & Scripting:** 80×25 VGA text console with scrolling and a hardware cursor, PS/2 keyboard driver with arrow-key command history, a full-screen text editor (`!edit`, save and exit with `Esc`), and a `.sh` script runner supporting variables, conditionals, and loops.
 * **User Programs & Multitasking:** `int 0x80` syscall interface (`apps/tash_sdk.h`) and flat binary execution (`!exec`). A spinning 3D wireframe cube (`cube.bin`), and a playable console Snake game (`snake.bin`). Includes preemptive Round-Robin multitasking driven by the PIT timer (`!bgdemo`, `!ps`, `!kill`).
 * **GFX pixel graphics** Pixel graphics has been added, and doom.bin has been switched to 2.5D mode (to test the pixel graphics, type the command '!gfx').
+* **User Mode and ELF:**
+* **Physical and virtual memory (paging):**
+* **Doom update**
 ---
 
 ### Project Structure
@@ -76,7 +79,15 @@ The `Makefile` automatically compiles the apps in `apps/`, creates a blank 10 MB
 
 ### Roadmap
 
-* Enable x86 Paging and virtual memory to isolate process address spaces.
-* Set up GDT and TSS to run user programs in protected User Mode (`Ring 3`).
-* Implement a proper ELF binary loader to replace raw flat binaries.
-* Expand the 2.5D DOOM demo (`doom.c`) with enemies, a health bar, and a playable level.
+* **v0.6 — Graphical User Interface (GUI) & PS/2 Mouse:**
+  * Implement a PS/2 mouse driver (`IRQ12`) with hardware/software cursor rendering.
+  * Switch to high-resolution true-color graphics via VESA VBE linear framebuffer and build a basic window manager.
+* **v0.7 — Sound & Audio Visualization:**
+  * Add PCI bus enumeration and a sound card driver (`Sound Blaster 16` / `AC'97`) with runtime device selection.
+  * Add microphone input support and a real-time FFT spectrogram app capable of revealing hidden `TASH` patterns in audio files.
+* **v0.8 — Per-Process Virtual Memory & File System:**
+  * Give each process its own isolated Page Directory (`CR3`).
+  * Add nested directories to `TashFS` and read/write support for standard `FAT32` volumes.
+* **v0.9 — Networking & Ulaiv Rust Port:**
+  * Implement a NIC driver (`RTL8139` or `E1000` in QEMU) and a minimal `ARP / IPv4 / ICMP` network stack (`!ping`).
+  * Port the proven kernel architecture to the main Rust-based **Ulaiv** OS project.

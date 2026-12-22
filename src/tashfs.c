@@ -7,6 +7,7 @@
 #include "../include/snake_app.h"
 #include "../include/doom_app.h"
 //#include "../include/blackhole_app.h"
+#include "../include/elftest_app.h"
 
 #define MAX_FILES 32
 #define MAX_FILENAME 32
@@ -101,6 +102,7 @@ void tashfs_init(void) {
     tashfs_write_bin("snake.bin", build_snake_bin, build_snake_bin_len); // will be generated when running make run / make | and also applies to other lines like this that call non-existent variables or files.
     tashfs_write_bin("doom.bin", build_doom_bin, build_doom_bin_len);
     //tashfs_write_bin("blackhole.bin", build_blackhole_bin, build_blackhole_bin_len);
+    tashfs_write_bin("elftest.elf", build_elftest_elf, build_elftest_elf_len);
 }
 
 int tashfs_create(const char* name) {
