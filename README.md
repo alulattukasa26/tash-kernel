@@ -14,7 +14,7 @@ I'm building this project to get hands-on experience with how bare-metal hardwar
 * **Memory Management:** Parses the bootloader memory map, implements a bitmap-based Physical Memory Manager (PMM) with 4 KB pages, and provides a dynamic kernel heap (`kmalloc` / `kfree`) with adjacent free-block coalescing.
 * **Disk & File System (TashFS):** ATA PIO hard drive driver capable of reading and writing 512-byte sectors via I/O ports `0x1F0–0x1F7`. Files and directory entries are automatically synced to `disk.img` and persist across reboots.
 * **Terminal, Editor & Scripting:** 80×25 VGA text console with scrolling and a hardware cursor, PS/2 keyboard driver with arrow-key command history, a full-screen text editor (`!edit`, save and exit with `Esc`), and a `.sh` script runner supporting variables, conditionals, and loops.
-* **User Programs & Multitasking:** `int 0x80` syscall interface (`apps/tash_sdk.h`) and flat binary execution (`!exec`). Ships with an assembly demo (`hello.bin`), a spinning 3D wireframe cube (`cube.bin`), and a playable console Snake game (`snake.bin`). Includes preemptive Round-Robin multitasking driven by the PIT timer (`!bgdemo`, `!ps`, `!kill`).
+* **User Programs & Multitasking:** `int 0x80` syscall interface (`apps/tash_sdk.h`) and flat binary execution (`!exec`). A spinning 3D wireframe cube (`cube.bin`), and a playable console Snake game (`snake.bin`). Includes preemptive Round-Robin multitasking driven by the PIT timer (`!bgdemo`, `!ps`, `!kill`).
 * **GFX pixel graphics** Pixel graphics has been added, and doom.bin has been switched to 2.5D mode (to test the pixel graphics, type the command '!gfx').
 ---
 
