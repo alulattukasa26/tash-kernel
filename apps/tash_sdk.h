@@ -56,5 +56,14 @@ static inline void* sys_kmalloc(uint32_t size) {
 static inline void sys_kfree(void* ptr) {
     __asm__ volatile ("int $0x80" : : "a"(11), "b"(ptr));
 }
+static inline void sys_gfx_enter(void) {
+    __asm__ volatile ("int $0x80" : : "a"(12));
+}
+static inline void sys_gfx_exit(void) {
+    __asm__ volatile ("int $0x80" : : "a"(13));
+}
+static inline void sys_gfx_blit(const uint8_t* buf) {
+    __asm__ volatile ("int $0x80" : : "a"(14), "b"(buf));
+}
 
 #endif

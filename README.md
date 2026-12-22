@@ -15,7 +15,7 @@ I'm building this project to get hands-on experience with how bare-metal hardwar
 * **Disk & File System (TashFS):** ATA PIO hard drive driver capable of reading and writing 512-byte sectors via I/O ports `0x1F0–0x1F7`. Files and directory entries are automatically synced to `disk.img` and persist across reboots.
 * **Terminal, Editor & Scripting:** 80×25 VGA text console with scrolling and a hardware cursor, PS/2 keyboard driver with arrow-key command history, a full-screen text editor (`!edit`, save and exit with `Esc`), and a `.sh` script runner supporting variables, conditionals, and loops.
 * **User Programs & Multitasking:** `int 0x80` syscall interface (`apps/tash_sdk.h`) and flat binary execution (`!exec`). Ships with an assembly demo (`hello.bin`), a spinning 3D wireframe cube (`cube.bin`), and a playable console Snake game (`snake.bin`). Includes preemptive Round-Robin multitasking driven by the PIT timer (`!bgdemo`, `!ps`, `!kill`).
-
+* **GFX pixel graphics** Pixel graphics has been added, and doom.bin has been switched to 2.5D mode (to test the pixel graphics, type the command '!gfx').
 ---
 
 ### Project Structure
@@ -50,10 +50,10 @@ All commands start with `!`:
   * `!run <file>` — run a script (supports `$variables`, `!if`/`!endif`, `!repeat`/`!end`)
   * `!set`, `!vars`, `!calc`, `!wait <ms>` — script variables, math evaluator, and delays
 * **Programs & Tasks:**
-  * `!exec <file>` — run a compiled binary (`hello.bin`, `cube.bin`, `snake.bin`)
+  * `!exec <file>` — run a compiled binary (`cube.bin`, `snake.bin`)
   * `!ps`, `!bgdemo`, `!kill <pid>` — list tasks and spawn/kill a background worker
-* **Hardware & Tests:** `!beep [freq]`, `!reboot`, `!shutdown`, `!panic`
-
+* **Hardware & Tests:** `!reboot`, `!shutdown`, `!panic`
+* **GFX pixel graphics** '!gfx'
 ---
 
 ### Build & Run
@@ -76,5 +76,7 @@ The `Makefile` automatically compiles the apps in `apps/`, creates a blank 10 MB
 
 ### Roadmap
 
-* Switch VGA registers directly into pixel graphics mode (VGA Mode 13h, 320×200, 256 colors) without BIOS.
-* Expand the `int 0x80` syscall table and build more standalone apps.
+* Enable x86 Paging and virtual memory to isolate process address spaces.
+* Set up GDT and TSS to run user programs in protected User Mode (`Ring 3`).
+* Implement a proper ELF binary loader to replace raw flat binaries.
+* Expand the 2.5D DOOM demo (`doom.c`) with enemies, a health bar, and a playable level.

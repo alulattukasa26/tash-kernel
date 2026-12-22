@@ -1,10 +1,10 @@
-bits 32     ; генерим 32-битный код
+bits 32
 
 section .multiboot
 align 4
-    dd 0x1BADB002 ; магическое число
+    dd 0x1BADB002
     dd 0x00 ; флаги
-    dd -(0x1BADB002 + 0x00) ; контроль. сумма
+    dd -(0x1BADB002 + 0x00)
 
 section .bss
 align 16

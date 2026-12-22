@@ -3,6 +3,7 @@
 #include "../include/vga.h"
 #include "../include/timer.h"
 #include "../include/heap.h"
+#include "../include/gfx.h"
 #include <stdint.h>
 
 extern void syscall_stub(void);
@@ -68,6 +69,17 @@ void syscall_handler_main(syscall_regs_t *regs) {
 
         case 11: // sys_kfree(EBX = ptr)
             kfree((void*)(uintptr_t)regs->ebx);
+            break;
+        case 12:
+            gfx_enter_mode13h();
+            break;
+        case 13:
+            gfx_exit_to_text();
+            break;
+        case 14:
+            if (regs->ebx) {
+                gfx_blit((const uint8_t*)(uintptr_t)regs->ebx);
+            }
             break;
         default:
             kprint("Unknown syscall!\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);

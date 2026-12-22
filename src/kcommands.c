@@ -13,6 +13,7 @@
 #include "../include/script.h"
 #include "../include/ata.h"
 #include "../include/task.h"
+#include "../include/gfx.h"
 #include <stdint.h>
 
 extern int cursor_x;
@@ -73,7 +74,7 @@ static void run_fetch(void) {
     kprint("Tash OS (x86 32-bit)", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 
     kprint_at("Kernel: ", info_x, 4, VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
-    kprint("v0.3 (", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
+    kprint("v0.4 (", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
     kprint_uint(mem_get_kernel_kb(), VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     kprint(" KB)", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 
@@ -250,6 +251,7 @@ void execute_command(const char* cmd) {
         kprint("  !set / !vars       - set or list script variables\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !calc / !wait      - math expression or sleep (ms)\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !ps / !bgdemo / !kill - working with multitasking\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("  !gfx               - enter to gfx mode\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !reboot / !shutdown / !panic - hardware & power\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     }
 
@@ -636,6 +638,31 @@ void execute_command(const char* cmd) {
             kputchar('\n', VGA_COLOR_WHITE, VGA_COLOR_BLACK);
             kprint("type 'Enter'\n", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
         }
+    }
+    else if (kstrcmp(cmd, "!gfx") == 0) {
+        gfx_enter_mode13h();
+
+        for (int c = 0; c < 256; c++) {
+            int col = c % 32;
+            int row = c / 32;
+            gfx_fill_rect(col * 10, row * 10, 10, 10, (uint8_t)c);
+        }
+
+        gfx_fill_rect(20, 100, 120, 70, 4);
+        gfx_fill_rect(180, 100, 120, 70, 1);
+        gfx_line(0, 90, 319, 199, 14);
+        gfx_line(319, 90, 0, 199, 10);
+
+        last_app_key = 0;
+        app_running = 1;
+        while (last_app_key == 0) {
+            sleep_ms(20);
+        }
+        app_running = 0;
+        last_app_key = 0;
+
+        gfx_exit_to_text();
+        kprint("Returned from VGA mode 13h (320x200).\n", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
     }
 
     // === SYSTEM COMMANDS ===

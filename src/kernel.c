@@ -125,7 +125,7 @@ void print_acsii_banner(void) {
     kprint("   |   |  |   _   | _____| ||   _   |\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     kprint("   |___|  |__| |__||_______||__| |__|\n\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
 
-    kprint("    Welcome to Tash! (v0.3)\n", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
+    kprint("    Welcome to Tash! (v0.4)\n", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
     kprint("  Type ", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
     kprint("!help", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     kprint(" to see available commands.\n\n", VGA_COLOR_WHITE, VGA_COLOR_BLACK);

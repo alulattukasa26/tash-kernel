@@ -1,12 +1,12 @@
 #include "../include/tashfs.h"
 #include "../include/heap.h"
 #include "../include/vga.h"
-#include "../include/hello_app.h" // will be generated when running make run / make | and also applies to other lines like this that call non-existent variables or files.
-#include "../include/cube_app.h"
 #include "../include/ata.h"
+// Generated automatically by Makefile via `xxd -i` during build:
+#include "../include/cube_app.h"
 #include "../include/snake_app.h"
 #include "../include/doom_app.h"
-#include "../include/blackhole_app.h"
+//#include "../include/blackhole_app.h"
 
 #define MAX_FILES 32
 #define MAX_FILENAME 32
@@ -97,11 +97,10 @@ void tashfs_init(void) {
 
     tashfs_create("readme.txt");
     tashfs_write("readme.txt", "Welcome to TashFS! Files are saved on ATA disk.");
-    tashfs_write_bin("hello.bin", build_hello_bin, build_hello_bin_len); // will be generated when running make run / make | and also applies to other lines like this that call non-existent variables or files.
     tashfs_write_bin("cube.bin", build_cube_bin, build_cube_bin_len); // will be generated when running make run / make | and also applies to other lines like this that call non-existent variables or files.
     tashfs_write_bin("snake.bin", build_snake_bin, build_snake_bin_len); // will be generated when running make run / make | and also applies to other lines like this that call non-existent variables or files.
     tashfs_write_bin("doom.bin", build_doom_bin, build_doom_bin_len);
-    tashfs_write_bin("blackhole.bin", build_blackhole_bin, build_blackhole_bin_len);
+    //tashfs_write_bin("blackhole.bin", build_blackhole_bin, build_blackhole_bin_len);
 }
 
 int tashfs_create(const char* name) {
