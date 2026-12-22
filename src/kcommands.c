@@ -16,6 +16,8 @@
 #include "../include/gfx.h"
 #include "../include/paging.h"
 #include "../include/elf.h"
+#include "../include/mouse.h"
+#include "../include/vesa.h"
 #include <stdint.h>
 
 extern int cursor_x;
@@ -77,7 +79,7 @@ static void run_fetch(void) {
     kprint("Tash OS (x86 32-bit)", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 
     kprint_at("Kernel: ", info_x, 4, VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
-    kprint("v0.5 (", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
+    kprint("v0.6 (", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
     kprint_uint(mem_get_kernel_kb(), VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     kprint(" KB)", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 
@@ -191,6 +193,16 @@ static int kstrlen(const char* s) {
     return len;
 }
 
+void kprint_int(int val, uint8_t fg, uint8_t bg) {
+    if (val < 0) {
+        kputchar('-', fg, bg);
+        kprint_uint((uint32_t)(-val), fg, bg);
+    }
+    else {
+        kprint_uint((uint32_t)val, fg, bg);
+    }
+}
+
 void execute_command(const char* cmd) {
     if (cmd[0] == '\0') {
         return;
@@ -240,7 +252,7 @@ void execute_command(const char* cmd) {
     // BLOCK HELP
     else if (kstrcmp(cmd, "!help") == 0) {
         kprint("Available commands:\n", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
-        kprint("  !help              - show this help message\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("  !desktop           - enter desktop test mode\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !clear / !write    - clear screen or print text\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !fetch             - show system summary and logo\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !time / !uptime    - show RTC time or system ticks\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
@@ -259,7 +271,7 @@ void execute_command(const char* cmd) {
         kprint("  !set / !vars       - set or list script variables\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !calc / !wait      - math expression or sleep (ms)\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !ps / !bgdemo / !kill - working with multitasking\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
-        kprint("  !gfx               - run VGA mode 13h (320x200) test demo\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("  !gfx / !mouse      - run VGA mode test | get info of mouse\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !vmem <addr>       - translate virtual addr to phys\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !map <virt> <phys> - map 4KB virtual page to physical\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
         kprint("  !reboot / !shutdown / !panic - hardware & power\n", VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
@@ -339,7 +351,18 @@ void execute_command(const char* cmd) {
             kputchar('\n', VGA_COLOR_WHITE, VGA_COLOR_BLACK);
         }
     }
-
+    else if (kstrcmp(cmd, "!mouse") == 0) {
+        int mouse_x = mouse_get_x(); int mouse_y = mouse_get_y();
+        kprint("Mouse x position: ", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
+        kprint_int(mouse_x, VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kprint("\nMouse y position: ", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
+        kprint_int(mouse_y, VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kputchar('\n', VGA_COLOR_WHITE, VGA_COLOR_BLACK);
+        uint8_t mouse_buttons = mouse_get_buttons();
+        kprint("Mouse buttons: ", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
+        kprint_uint((uint32_t)mouse_buttons, VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
+        kputchar('\n', VGA_COLOR_WHITE, VGA_COLOR_BLACK);
+    }
     else if (kstrncmp(cmd, "!poke ", 6) == 0) {
         const char* p = cmd + 6;
         while (*p == ' ') p++;
@@ -579,7 +602,6 @@ void execute_command(const char* cmd) {
         if (!ok || ata_read_sector(lba, sec) != 0) {
             kprint("Disk read error!\n", VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK);
         } else {
-            // Выводим первые 128 байт сектора в HEX + ASCII
             for (int row = 0; row < 8; row++) {
                 kprint_hex32_addr(lba * 512 + row * 16, VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
                 kprint(": ", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
@@ -683,6 +705,15 @@ void execute_command(const char* cmd) {
         last_app_key = 0;
         app_running = 1;
         while (last_app_key == 0) {
+            int mx = mouse_get_x(); int my = mouse_get_y();
+            uint8_t btn = mouse_get_buttons();
+            if (btn & 1) {
+                gfx_fill_rect(mx, my, 3, 3, 14);
+            } else if (btn & 2) {
+                gfx_clear(0);
+            } else {
+                gfx_fill_rect(mx, my, 4, 4, 15);
+            }
             sleep_ms(20);
         }
         app_running = 0;
@@ -730,7 +761,52 @@ void execute_command(const char* cmd) {
             paging_print_info(virt);
         }
     }
+    else if (kstrncmp(cmd, "!desktop ", 8) == 0 && (cmd[8] == '\0' || cmd[8] == ' ')) {
+        vesa_enter_800x600();
 
+        vesa_clear(0x1E1E2E);
+        vesa_fill_rect(0, 568, 800, 32, 0x11111B);
+        vesa_fill_rect(6, 572, 68, 24, 0x89B4FA);
+        vesa_fill_rect(720, 572, 72, 24, 0x313244);
+
+        vesa_fill_rect(140, 80, 520, 380, 0x313244);
+        vesa_fill_rect(140, 80, 520, 26, 0x89B4FA);
+        vesa_fill_rect(636, 85, 16, 16, 0xF38BA8);
+
+        int old_x = mouse_get_x();
+        int old_y = mouse_get_y();
+        uint32_t under[12][12];
+
+        for (int dy = 0; dy < 12; dy ++) {
+            for (int dx = 0; dx < 12; dx++) {
+                under[dy][dx] = 0x1E1E2E;
+            }
+        }
+        last_app_key = 0;
+        app_running = 1;
+        while (last_app_key == 0) {
+            int mx = mouse_get_x();
+            int my = mouse_get_y();
+            uint8_t btn = mouse_get_buttons();
+
+            if ((btn & 1) && mx >= 636 && mx <= 652 && my >= 85 && my <= 101) {
+                break;
+            }
+
+            vesa_fill_rect(old_x, old_y, 10, 10, 0x1E1E2E);
+            vesa_fill_rect(mx, my, 10, 10, 0x000000);
+            vesa_fill_rect(mx + 1, my + 1, 8, 8, 0xFFFFFF);
+
+            old_x = mx;
+            old_y = my;
+            sleep_ms(15);
+        }
+        app_running = 0;
+        last_app_key = 0;
+
+        vesa_exit_to_text();
+        kprint("Returned from tash desktop (800x600x32).\n", VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
+    }
     // === SYSTEM COMMANDS ===
     else if (kstrcmp(cmd, "!reboot") == 0) {
         system_reboot();

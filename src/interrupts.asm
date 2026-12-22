@@ -4,6 +4,9 @@ global load_idt
 global irq1_stub
 extern keyboard_handler_main
 
+global irq12_stub
+extern mouse_handler_main
+
 extern timer_handler_main
 extern schedule
 global irq0_stub
@@ -41,6 +44,12 @@ irq0_stub:
     call schedule
     mov esp, eax
 
+    popa
+    iret
+
+irq12_stub:
+    pusha
+    call mouse_handler_main
     popa
     iret
 

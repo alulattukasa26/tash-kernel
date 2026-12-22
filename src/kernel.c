@@ -15,6 +15,8 @@
 #include "../include/task.h"
 #include "../include/paging.h"
 #include "../include/gdt.h"
+#include "../include/mouse.h"
+#include "../include/vesa.h"
 
 volatile uint16_t* const VGA_BUFFER = (uint16_t*)0xB8000;
 const int VGA_WIDTH = 80;
@@ -274,9 +276,15 @@ void kmain(uint32_t magic, multiboot_info_t* mbi) {
     gdt_init();
     idt_init();
     syscall_init();
+    mouse_init();
 
     print_prompt();
     tasking_init();
+    vesa_clear(0x1E1E2E);
+    vesa_fill_rect(0, 568, 800, 32, 0x11111B);
+    vesa_fill_rect(6, 572, 64, 24, 0x89B4FA);
+    vesa_fill_rect(120, 90, 420, 280, 0x313244);
+    vesa_fill_rect(120, 90, 420, 24, 0x89B4FA);
     while (1) {
         if (command_ready) {
             execute_command(input_buffer);

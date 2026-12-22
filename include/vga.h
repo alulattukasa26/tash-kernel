@@ -16,6 +16,7 @@ void kputchar(char c, uint8_t fg, uint8_t bg);
 void kprint(const char* str, uint8_t fg, uint8_t bg);
 void print_prompt(void);
 void kprint_at(const char* str, int x, int y, uint8_t fg, uint8_t bg);
+void kprint_int(int val, uint8_t fg, uint8_t bg);
 
 void enable_cursor(uint8_t cursor_start, uint8_t cursor_end);
 void update_cursor(int x, int y);
