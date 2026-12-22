@@ -77,7 +77,7 @@ static void run_fetch(void) {
     kprint("Tash OS (x86 32-bit)", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 
     kprint_at("Kernel: ", info_x, 4, VGA_COLOR_LIGHT_CYAN, VGA_COLOR_BLACK);
-    kprint("v0.4 (", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
+    kprint("v0.5 (", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
     kprint_uint(mem_get_kernel_kb(), VGA_COLOR_LIGHT_GREEN, VGA_COLOR_BLACK);
     kprint(" KB)", VGA_COLOR_WHITE, VGA_COLOR_BLACK);
 
